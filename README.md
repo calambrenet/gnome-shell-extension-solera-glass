@@ -1,23 +1,31 @@
 # SoleraGlass
 
-Tema y ajuste de barra superior para **GNOME Shell** inspirado en el estilo transparente *Liquid Glass* de **macOS Tahoe**.
+[![GNOME Shell](https://img.shields.io/badge/GNOME%20Shell-48%20--%2051-4A86CF?logo=gnome&logoColor=white)](https://gitlab.gnome.org/GNOME/gnome-shell)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](LICENSE)
+[![Solera Linux](https://img.shields.io/badge/Part%20of-Solera%20Linux-FF8C00)](https://soleralinux.org)
 
-Es una extensión **100 % autocontenida**: no requiere *User Themes*, *Blur my Shell* ni ninguna otra extensión de terceros.
+A self-contained **GNOME Shell** extension that brings a clean, transparent **macOS Tahoe (Liquid Glass)**-inspired top bar and right-aligned clock layout to GNOME — with **zero external extension dependencies**.
 
-## Características
+Part of the **[Solera Linux](https://soleralinux.org)** project.
 
-- **Barra superior transparente (estilo Tahoe *Clear*)**: degradado superior de legibilidad (*scrim*) que se funde suavemente con el fondo de pantalla sin línea de corte.
-- **Texto e iconos legibles**: sombras nítidas de alto contraste en texto, iconos de estado e indicador de áreas de trabajo.
-- **Píldoras *Liquid Glass***: efecto cristal ahumado con borde especular al pasar el ratón o abrir menús del panel.
-- **Fecha y hora a la derecha**: reubica el reloj/calendario al extremo derecho de la barra superior (como en macOS) y lo mantiene fijo ahí incluso cuando se añaden nuevos indicadores.
+---
 
-## Compatibilidad
+## Features
 
-- GNOME Shell **48**, **49**, **50** y **51**.
+- **Transparent Liquid Glass Top Bar (Clear style)**: Seamless vertical legibility scrim at the top edge that fades smoothly into your wallpaper without a harsh border.
+- **High-Contrast Text & Icons**: Crisp drop shadows on labels, status icons, and workspace indicators so items stay readable even over bright or detailed wallpapers.
+- **Liquid Glass Pill Highlights**: Smoked translucent glass pills with subtle specular borders on hover, focus, and active/open states.
+- **macOS-Style Right-Aligned Clock**: Moves the date and time indicator (`dateMenu`) to the far-right end of `#panelRight` and keeps it pinned there as other indicators are added.
+- **100% Self-Contained**: Pure GNOME Shell CSS + lightweight GJS extension. Does **not** require *User Themes*, *Blur my Shell*, *Just Perfection*, or any third-party extension.
+- **Clean Enable/Disable**: Restores the default top bar styling and centered clock cleanly when disabled.
 
-## Instalación
+## Compatibility
 
-### Desde código fuente (con `make`)
+- **GNOME Shell**: `48`, `49`, `50`, `51`
+
+## Installation
+
+### From source (recommended)
 
 ```bash
 git clone https://github.com/calambrenet/gnome-shell-extension-solera-glass.git
@@ -25,31 +33,54 @@ cd gnome-shell-extension-solera-glass
 make install
 ```
 
-Después, **cierra sesión y vuelve a entrar** (en Wayland, GNOME Shell detecta extensiones locales nuevas al iniciar sesión) y actívala con:
+On **Wayland**, log out and log back in once so GNOME Shell discovers the newly installed local extension, then enable it:
 
 ```bash
 gnome-extensions enable solera-glass@soleralinux.org
 ```
 
-### Empaquetar `.zip` distribuible
+### Build a distributable zip bundle
 
 ```bash
 make zip
 ```
 
-### Desinstalar
+This generates `solera-glass@soleralinux.org.shell-extension.zip`, ready to install via `gnome-extensions install` or upload to extensions.gnome.org.
+
+### Uninstall
 
 ```bash
 make uninstall
 ```
 
-## Estructura del proyecto
+## Notes for Blur my Shell users
 
-- `metadata.json`: metadatos de la extensión y versiones compatibles de GNOME Shell.
-- `extension.js`: lógica de posicionamiento del bloque de fecha/hora en `#panelRight`.
-- `stylesheet.css`: hoja de estilos del tema (`#panel`, píldoras *Liquid Glass*, sombras y estados).
-- `Makefile`: utilidades para instalar, desinstalar y generar el paquete `.zip`.
+SoleraGlass does **not** need *Blur my Shell*. If you already have *Blur my Shell* enabled for other components (such as the dock or overview), disable its panel override so it does not replace SoleraGlass's top bar styling:
 
-## Licencia
+```bash
+gsettings --schemadir /usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas \
+  set org.gnome.shell.extensions.blur-my-shell.panel blur false
+gsettings --schemadir /usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas \
+  set org.gnome.shell.extensions.blur-my-shell.panel override-background false
+```
 
-Distribuido bajo licencia **GPL-2.0-or-later**. Consulta [LICENSE](LICENSE) para más detalles.
+## Project Structure
+
+```text
+gnome-shell-extension-solera-glass/
+├── extension.js     # Moves and pins the clock/date menu to the far right of #panelRight
+├── stylesheet.css   # Self-contained macOS Tahoe Liquid Glass top bar CSS
+├── metadata.json    # GNOME Shell extension manifest
+├── Makefile         # install / uninstall / zip helpers
+├── LICENSE          # GPL-2.0-or-later
+└── README.md
+```
+
+## Author
+
+- **José Luis Castro** ([@calambrenet](https://github.com/calambrenet))
+- Project: [https://soleralinux.org](https://soleralinux.org)
+
+## License
+
+Licensed under the **GNU General Public License v2.0 or later** (`GPL-2.0-or-later`). See [LICENSE](LICENSE) for full details.
