@@ -1,0 +1,217 @@
+/* ==========================================================================
+ * SoleraGlass — Custom GNOME Shell Theme (GNOME 51)
+ * Top bar: Transparent macOS Tahoe (Liquid Glass — Clear) — 100% pure CSS
+ *
+ * Self-contained stylesheet loaded automatically by the SoleraGlass
+ * extension. Requires no external extensions (no Blur my Shell or
+ * User Themes dependency).
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * Top Bar (#panel) — macOS Tahoe Transparent Clear with Legibility Scrim
+ * -------------------------------------------------------------------------- */
+#panel {
+  background-color: transparent;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(0, 0, 0, 0.62);
+  background-gradient-end: rgba(0, 0, 0, 0.0);
+  box-shadow: none;
+  border: none;
+  height: 2.15em;
+  font-size: 10.2pt;
+  font-weight: bold;
+  transition-duration: 220ms;
+}
+
+#panel:overview,
+#panel.unlock-screen,
+#panel.login-screen {
+  background-color: transparent;
+  background-gradient-direction: none;
+  box-shadow: none;
+}
+
+/* Panel buttons — pure white text/icons with crisp legibility shadows */
+#panel .panel-button {
+  transition-duration: 160ms;
+  margin: 3px 1px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  -natural-hpadding: 10px;
+  -minimum-hpadding: 6px;
+}
+
+#panel .panel-button StLabel {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+#panel .panel-button StIcon,
+#panel .panel-button .system-status-icon {
+  icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+/* Liquid Glass pill highlight on hover / focus (smoked tint + specular rim) */
+#panel .panel-button:focus,
+#panel .panel-button:hover {
+  background-color: rgba(18, 20, 26, 0.34);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+}
+
+/* Liquid Glass pill highlight when active / menu open */
+#panel .panel-button:active,
+#panel .panel-button:checked {
+  background-color: rgba(18, 20, 26, 0.50);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.34);
+  color: #ffffff;
+}
+
+#panel .panel-button:active:hover,
+#panel .panel-button:checked:hover {
+  background-color: rgba(18, 20, 26, 0.56);
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+  color: #ffffff;
+}
+
+/* Overview state matches the same Liquid Glass pill language */
+#panel:overview .panel-button {
+  margin: 3px 1px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+#panel:overview .panel-button:focus,
+#panel:overview .panel-button:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+}
+
+#panel:overview .panel-button:active,
+#panel:overview .panel-button:checked {
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+/* Status icons & Activities workspace pills */
+#panel .panel-button .system-status-icon {
+  icon-size: 1.12em;
+  padding: 0 5px;
+  margin: 0 3px;
+}
+
+#panel .panel-button .panel-status-indicators-box > .system-status-icon {
+  padding: 0;
+}
+
+#panel .panel-button#panelActivities .workspace-dot {
+  border-radius: 999px;
+  min-width: 0.56em;
+  min-height: 0.56em;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.88);
+}
+
+/* Clock display — pinned at far right of #panelRight, pill on .clock child */
+#panel .panel-button.clock-display,
+#panel:overview .panel-button.clock-display {
+  margin: 0;
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+#panelRight .panel-button.clock-display {
+  margin-left: 2px;
+  margin-right: 4px;
+}
+
+#panel .panel-button.clock-display .clock,
+#panel:overview .panel-button.clock-display .clock {
+  transition-duration: 160ms;
+  margin: 3px 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  box-shadow: none;
+  padding-left: 0.78em;
+  padding-right: 0.82em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+#panel .panel-button.clock-display:focus .clock,
+#panel .panel-button.clock-display:hover .clock {
+  background-color: rgba(18, 20, 26, 0.34);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+}
+
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock {
+  background-color: rgba(18, 20, 26, 0.50);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.34);
+}
+
+#panel .panel-button.clock-display:active .clock:hover,
+#panel .panel-button.clock-display:checked .clock:hover {
+  background-color: rgba(18, 20, 26, 0.56);
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+}
+
+#panel:overview .panel-button.clock-display:focus .clock,
+#panel:overview .panel-button.clock-display:hover .clock {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+}
+
+#panel:overview .panel-button.clock-display:active .clock,
+#panel:overview .panel-button.clock-display:checked .clock {
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+/* Preserve high-visibility recording & screen-sharing indicators */
+#panel .panel-button.screen-recording-indicator,
+#panel:overview .panel-button.screen-recording-indicator {
+  background-color: rgba(192, 28, 40, 0.90);
+  border-color: rgba(255, 160, 165, 0.40);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.30);
+  color: #ffffff;
+}
+
+#panel .panel-button.screen-recording-indicator:hover,
+#panel:overview .panel-button.screen-recording-indicator:hover {
+  background-color: rgba(214, 31, 45, 0.96);
+}
+
+#panel .panel-button.screen-sharing-indicator,
+#panel:overview .panel-button.screen-sharing-indicator {
+  background-color: rgba(255, 120, 0, 0.90);
+  border-color: rgba(255, 210, 160, 0.40);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.30);
+  color: #ffffff;
+}
+
+#panel .panel-button.screen-sharing-indicator:hover,
+#panel:overview .panel-button.screen-sharing-indicator:hover {
+  background-color: rgba(255, 134, 26, 0.96);
+}

@@ -1,0 +1,15 @@
+{
+  "uuid": "solera-glass@soleralinux.org",
+  "name": "SoleraGlass",
+  "description": "Custom macOS Tahoe (Liquid Glass) inspired GNOME Shell theme and top bar layout, fully self-contained with zero external extension dependencies.",
+  "shell-version": [
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "session-modes": [
+    "user"
+  ],
+  "version": 1
+}

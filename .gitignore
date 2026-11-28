@@ -1,0 +1,14 @@
+# Extension build bundles
+*.shell-extension.zip
+*.zip
+
+# Compiled schemas (if added later)
+schemas/gschemas.compiled
+
+# Editor & OS files
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/
