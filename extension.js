@@ -4,16 +4,45 @@
 // Moves the date/clock menu (dateMenu) to the far right end of the top bar
 // (macOS style) and keeps it pinned there as other indicators are added.
 
+import St from 'gi://St';
+import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+// Liquid Glass backdrop blur — a real live blur of the desktop/windows
+// behind the top bar, like macOS's menu bar (not just a translucent tint).
+//
+// Shell.BlurEffect in BlurMode.BACKGROUND produces NO visible effect when
+// attached directly to Main.panel (tried first, reverted). It needs a
+// dedicated actor that is a SIBLING of Main.panel — inserted into
+// Main.panel.get_parent() — sized/positioned to track the panel, because
+// BACKGROUND mode blurs whatever is painted behind *that actor*, and
+// Main.panel itself has its own children painted into the same layer.
+// This mirrors aunetx/blur-my-shell's src/panel.js (its non-static path).
+//
+// `radius` is this GNOME version's actual property name (confirmed via
+// GObject introspection against the installed Shell-51 typelib — older
+// gnome-shell releases called it `blur_radius`, then `sigma`; don't trust
+// an example found online without re-checking against the running shell).
+//
+// Known gnome-shell bug (https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/2857):
+// this blur mode doesn't repaint itself when what's behind it changes, so
+// we force a repaint on pointer activity over the panel.
+const BLUR_BRIGHTNESS = 0.96;
+const BLUR_RADIUS = 36;
 
 export default class SoleraGlassExtension extends Extension {
     enable() {
         this._moving = false;
         this._rightBoxSignalId = 0;
         this._sessionModeSignalId = 0;
+        this._blurSignals = [];
+        this._blurEffect = null;
+        this._blurBackground = null;
+        this._blurBackgroundParent = null;
 
         this._moveClockToRight();
+        this._addBackdropBlur();
 
         const rightBox = Main.panel._rightBox;
         if (rightBox) {
@@ -42,7 +71,112 @@ export default class SoleraGlassExtension extends Extension {
             this._sessionModeSignalId = 0;
         }
 
+        this._removeBackdropBlur();
         this._restoreClockToCenter();
+    }
+
+    get _monitor() {
+        return Main.layoutManager.primaryMonitor;
+    }
+
+    _connectBlur(obj, signal, handler) {
+        if (!obj)
+            return;
+        this._blurSignals.push([obj, obj.connect(signal, handler)]);
+    }
+
+    _addBackdropBlur() {
+        try {
+            const monitor = this._monitor;
+            if (!monitor)
+                return;
+
+            this._blurEffect = new Shell.BlurEffect({
+                brightness: BLUR_BRIGHTNESS,
+                radius: BLUR_RADIUS,
+                mode: Shell.BlurMode.BACKGROUND,
+            });
+
+            this._blurBackground = new St.Widget({
+                style_class: 'solera-glass-backdrop',
+                x: 0,
+                y: 0,
+                width: monitor.width,
+                height: Main.panel.height,
+            });
+            this._blurBackground.add_effect(this._blurEffect);
+
+            this._blurBackgroundParent = new St.Widget({
+                style_class: 'solera-glass-backdrop-parent',
+                x: monitor.x,
+                y: monitor.y,
+                width: monitor.width,
+                height: 0,
+            });
+            this._blurBackgroundParent.add_child(this._blurBackground);
+
+            // Sibling of Main.panel, painted first (index 0) so the panel
+            // and its children still paint on top of it normally.
+            Main.panel.get_parent().insert_child_at_index(this._blurBackgroundParent, 0);
+
+            const queueRepaint = () => this._blurEffect?.queue_repaint();
+            this._connectBlur(Main.panel, 'enter-event', queueRepaint);
+            this._connectBlur(Main.panel, 'leave-event', queueRepaint);
+            this._connectBlur(Main.panel, 'button-press-event', queueRepaint);
+            for (const child of Main.panel.get_children()) {
+                this._connectBlur(child, 'enter-event', queueRepaint);
+                this._connectBlur(child, 'leave-event', queueRepaint);
+            }
+
+            this._connectBlur(Main.panel, 'notify::height', () => this._updateBlurSize());
+            this._connectBlur(Main.layoutManager, 'monitors-changed', () => this._updateBlurSize());
+
+            // Solera's own corner actors aren't styled transparent, so hide
+            // them (same reasoning as blur-my-shell): they'd otherwise show
+            // as opaque squares poking out from under the blurred bar.
+            Main.panel._leftCorner?.hide();
+            Main.panel._rightCorner?.hide();
+        } catch (error) {
+            console.warn(`[SoleraGlass] Could not enable backdrop blur: ${error}`);
+            this._removeBackdropBlur();
+        }
+    }
+
+    _updateBlurSize() {
+        if (!this._blurBackground || !this._blurBackgroundParent)
+            return;
+        const monitor = this._monitor;
+        if (!monitor)
+            return;
+        this._blurBackground.set_size(monitor.width, Main.panel.height);
+        this._blurBackgroundParent.set_position(monitor.x, monitor.y);
+        this._blurBackgroundParent.set_size(monitor.width, 0);
+    }
+
+    _removeBackdropBlur() {
+        for (const [obj, id] of this._blurSignals) {
+            try {
+                obj.disconnect(id);
+            } catch (error) {
+                // Actor may already be gone (e.g. monitor unplugged); ignore.
+            }
+        }
+        this._blurSignals = [];
+
+        try {
+            Main.panel._leftCorner?.show();
+            Main.panel._rightCorner?.show();
+
+            const parent = this._blurBackgroundParent?.get_parent();
+            if (parent)
+                parent.remove_child(this._blurBackgroundParent);
+        } catch (error) {
+            console.warn(`[SoleraGlass] Could not remove backdrop blur: ${error}`);
+        }
+
+        this._blurBackgroundParent = null;
+        this._blurBackground = null;
+        this._blurEffect = null;
     }
 
     _getDateMenuContainer() {

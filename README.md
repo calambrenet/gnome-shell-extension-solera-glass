@@ -12,11 +12,11 @@ Part of the **[Solera Linux](https://soleralinux.org)** project.
 
 ## Features
 
-- **Transparent Liquid Glass Top Bar (Clear style)**: Seamless vertical legibility scrim at the top edge that fades smoothly into your wallpaper without a harsh border.
+- **Real Liquid Glass Backdrop Blur**: a live `Shell.BlurEffect` (GNOME's own native blur, the same kind the lock screen uses) blurs the actual desktop/windows behind the top bar — not just a translucent tint — the way macOS's menu bar does it. A thin, very light tint sits on top for legibility.
 - **High-Contrast Text & Icons**: Crisp drop shadows on labels, status icons, and workspace indicators so items stay readable even over bright or detailed wallpapers.
 - **Liquid Glass Pill Highlights**: Smoked translucent glass pills with subtle specular borders on hover, focus, and active/open states.
 - **macOS-Style Right-Aligned Clock**: Moves the date and time indicator (`dateMenu`) to the far-right end of `#panelRight` and keeps it pinned there as other indicators are added.
-- **100% Self-Contained**: Pure GNOME Shell CSS + lightweight GJS extension. Does **not** require *User Themes*, *Blur my Shell*, *Just Perfection*, or any third-party extension.
+- **100% Self-Contained**: Pure GNOME Shell CSS + a lightweight GJS extension using only GNOME's own built-in blur effect. Does **not** require *User Themes*, *Blur my Shell*, *Just Perfection*, or any third-party extension.
 - **Clean Enable/Disable**: Restores the default top bar styling and centered clock cleanly when disabled.
 
 ## Compatibility
@@ -55,7 +55,7 @@ make uninstall
 
 ## Notes for Blur my Shell users
 
-SoleraGlass does **not** need *Blur my Shell*. If you already have *Blur my Shell* enabled for other components (such as the dock or overview), disable its panel override so it does not replace SoleraGlass's top bar styling:
+SoleraGlass does **not** need *Blur my Shell*. If you also have *Blur my Shell* enabled for other components (such as the dock or overview), its own panel blur conflicts with SoleraGlass's: it overrides the panel's background and ends up looking darker/more opaque than intended, masking SoleraGlass's own blur. Disable just its panel override (Solera itself ships this default out of the box via `solera-config`; this is only needed on a manual/standalone install):
 
 ```bash
 gsettings --schemadir /usr/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas \

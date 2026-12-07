@@ -8,15 +8,28 @@
  * ========================================================================== */
 
 /* --------------------------------------------------------------------------
+ * Backdrop blur actors (siblings of #panel, painted behind it — see
+ * extension.js's _addBackdropBlur). No styling of their own: the Shell.
+ * BlurEffect on .solera-glass-backdrop is the only visible content.
+ * -------------------------------------------------------------------------- */
+.solera-glass-backdrop-parent,
+.solera-glass-backdrop {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
  * Top Bar (#panel) — macOS Tahoe Transparent Clear with Legibility Scrim
  * -------------------------------------------------------------------------- */
 #panel {
   background-color: transparent;
   background-gradient-direction: vertical;
-  background-gradient-start: rgba(0, 0, 0, 0.62);
-  background-gradient-end: rgba(0, 0, 0, 0.0);
+  background-gradient-start: rgba(20, 20, 24, 0.08);
+  background-gradient-end: rgba(20, 20, 24, 0.02);
   box-shadow: none;
   border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   height: 2.15em;
   font-size: 10.2pt;
   font-weight: bold;
