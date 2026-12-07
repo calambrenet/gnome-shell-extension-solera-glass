@@ -28,8 +28,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 // Known gnome-shell bug (https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/2857):
 // this blur mode doesn't repaint itself when what's behind it changes, so
 // we force a repaint on pointer activity over the panel.
-const BLUR_BRIGHTNESS = 0.96;
-const BLUR_RADIUS = 36;
+//
+// A stepped multi-band falloff (strong blur near the top, fading band by
+// band to ~0 at the bottom) was tried to avoid a hard edge, but the bands
+// themselves were clearly visible as discrete steps — worse than a single
+// clean edge. Back to one flat band for the whole bar height, kept subtle
+// enough that the edge barely registers.
+const BLUR_BANDS = [
+    {heightFraction: 1.0, radius: 4, brightness: 0.98},
+];
 
 export default class SoleraGlassExtension extends Extension {
     enable() {
@@ -37,8 +44,7 @@ export default class SoleraGlassExtension extends Extension {
         this._rightBoxSignalId = 0;
         this._sessionModeSignalId = 0;
         this._blurSignals = [];
-        this._blurEffect = null;
-        this._blurBackground = null;
+        this._blurBands = [];
         this._blurBackgroundParent = null;
 
         this._moveClockToRight();
@@ -91,21 +97,6 @@ export default class SoleraGlassExtension extends Extension {
             if (!monitor)
                 return;
 
-            this._blurEffect = new Shell.BlurEffect({
-                brightness: BLUR_BRIGHTNESS,
-                radius: BLUR_RADIUS,
-                mode: Shell.BlurMode.BACKGROUND,
-            });
-
-            this._blurBackground = new St.Widget({
-                style_class: 'solera-glass-backdrop',
-                x: 0,
-                y: 0,
-                width: monitor.width,
-                height: Main.panel.height,
-            });
-            this._blurBackground.add_effect(this._blurEffect);
-
             this._blurBackgroundParent = new St.Widget({
                 style_class: 'solera-glass-backdrop-parent',
                 x: monitor.x,
@@ -113,13 +104,29 @@ export default class SoleraGlassExtension extends Extension {
                 width: monitor.width,
                 height: 0,
             });
-            this._blurBackgroundParent.add_child(this._blurBackground);
+
+            for (const band of BLUR_BANDS) {
+                const effect = new Shell.BlurEffect({
+                    brightness: band.brightness,
+                    radius: band.radius,
+                    mode: Shell.BlurMode.BACKGROUND,
+                });
+                const actor = new St.Widget({style_class: 'solera-glass-backdrop'});
+                actor.add_effect(effect);
+                this._blurBackgroundParent.add_child(actor);
+                this._blurBands.push({actor, effect, heightFraction: band.heightFraction});
+            }
 
             // Sibling of Main.panel, painted first (index 0) so the panel
             // and its children still paint on top of it normally.
             Main.panel.get_parent().insert_child_at_index(this._blurBackgroundParent, 0);
 
-            const queueRepaint = () => this._blurEffect?.queue_repaint();
+            this._updateBlurSize();
+
+            const queueRepaint = () => {
+                for (const {effect} of this._blurBands)
+                    effect.queue_repaint();
+            };
             this._connectBlur(Main.panel, 'enter-event', queueRepaint);
             this._connectBlur(Main.panel, 'leave-event', queueRepaint);
             this._connectBlur(Main.panel, 'button-press-event', queueRepaint);
@@ -143,14 +150,23 @@ export default class SoleraGlassExtension extends Extension {
     }
 
     _updateBlurSize() {
-        if (!this._blurBackground || !this._blurBackgroundParent)
+        if (!this._blurBackgroundParent || this._blurBands.length === 0)
             return;
         const monitor = this._monitor;
         if (!monitor)
             return;
-        this._blurBackground.set_size(monitor.width, Main.panel.height);
+
         this._blurBackgroundParent.set_position(monitor.x, monitor.y);
         this._blurBackgroundParent.set_size(monitor.width, 0);
+
+        const panelHeight = Main.panel.height;
+        let y = 0;
+        for (const {actor, heightFraction} of this._blurBands) {
+            const bandHeight = Math.round(panelHeight * heightFraction);
+            actor.set_position(0, y);
+            actor.set_size(monitor.width, bandHeight);
+            y += bandHeight;
+        }
     }
 
     _removeBackdropBlur() {
